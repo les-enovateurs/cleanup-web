@@ -33,6 +33,13 @@ class UnsubscribeUrlTest(unittest.TestCase):
         self.check('<a href="https://a.example/u/1"><img alt="Se d&eacute;sabonner"></a>',
                    'https://a.example/u/1')
 
+    def test_cancellation_terms_are_not_an_unsubscribe_link(self):
+        self.check('<a href="https://a.example/cgv">Conditions d\'annulation</a> '
+                   '<a href="https://a.example/u/1">Se désabonner</a>', 'https://a.example/u/1')
+        self.check('<a href="https://a.example/cgv">Conditions d\'annulation</a>', None)
+        self.check('<a href="https://a.example/u/1">Annuler mon abonnement</a>', 'https://a.example/u/1')
+        self.check("<a href='https://a.example/u/1'>Annulation de l'abonnement</a>", 'https://a.example/u/1')
+
     def test_hostile_bodies_stay_fast(self):
         for start, part in (('', '<'), ('', '<a '), ('', '<a href="http://x">'),
                             ('<a ', 'href="http://x" '), ('', 'opt out https://a.example/u ')):

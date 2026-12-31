@@ -40,7 +40,7 @@ class LettersTest(unittest.TestCase):
         for sender, date in (('new@A.example', 'Fri, 01 May 2026 10:00:00 +0200'),
                              ('undated@a.example', 'date illisible'),
                              ('old@a.example', 'Wed, 01 Jan 2020 10:00:00 +0100')):
-            parser._analyze_email(email.message_from_string(f'From: {sender}\nDate: {date}\n\npromo\n'))
+            parser._analyze_email(email.message_from_string(f'From: {sender}\nDate: {date}\n\npromo newsletter\n'))
         self.assertEqual(list(parser.commercial_emails), ['a.example'])
 
         with tempfile.TemporaryDirectory() as folder:

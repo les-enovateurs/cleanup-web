@@ -1,105 +1,116 @@
 # Email Export Parser
 
-A tool to analyze email exports, identify commercial emails, and generate deletion instructions.
+🇫🇷 [Version française](README_FR.md)
+
+This tool finds the newsletters and advertising emails in a copy of your mailbox. It then writes letters to unsubscribe and to have your personal data deleted.
 
 ![Demo: analyzing a mailbox export and generating the reports](assets/demo.gif)
 
-## Overview
+- **It works on your computer.** The analysis sends nothing over the Internet.
+- **It deletes nothing.** It writes reports, and you choose what to do with them.
 
-The Email Export Parser helps you analyze email exports (such as those from Gmail or other providers), identify commercial/promotional emails, and generate reports and instructions for managing or deleting them. This tool is particularly useful for:
+## 1. Export your emails
 
-- Cleaning up your inbox by identifying promotional emails
-- Generating step-by-step instructions for unsubscribing from mailing lists
-- Analyzing your email usage patterns
+| Your mailbox | What to do |
+|--------------|------------|
+| Gmail | Go to [Google Takeout](https://takeout.google.com), select only "Mail", then download the ZIP file. You do not need to unzip it. |
+| Apple Mail | Select a mailbox, then choose Mailbox > Export Mailbox. |
+| Outlook and others | Add your account to [Thunderbird](https://www.thunderbird.net). Export your folders in mbox format with the [ImportExportTools NG](https://github.com/thunderbird/import-export-tools-ng) add-on. |
 
-## Features
+Put the exported files in one folder. The tool reads `.mbox` and `.eml` files, ZIP files that contain them, and Outlook XML exports whose name contains "outlook".
 
-- **Email Analysis**: Scans through email export directories to identify commercial emails
-- **Report Generation**: Creates CSV reports of commercial emails with details
-- **Deletion Instructions**: Generates step-by-step instructions for managing identified emails
-- **Multilingual Support**: Provides instructions in English, French, or both
-- **Dual Interface**: Offers both a command-line interface (CLI) and a graphical user interface (GUI)
+The tool does not read the Outlook `.pst`, `.ost` and `.msg` files. It tells you how many it ignored.
 
-## Installation
+## 2. Install the tool
 
-1. Clone this repository:
-   ```
-   git clone https://github.com/les-enovateurs/cleanup-web
-   cd cleanup-web
-   ```
+**The simple way:** download the file for Windows, macOS or Linux from the [releases page](https://github.com/les-enovateurs/cleanup-web/releases). You do not need Python.
 
-2. Install the required dependencies:
-   ```
-   pip install -r requirements.txt
-   ```
+**With Python 3.10 or later:**
 
-## Usage
-
-### Graphical User Interface (GUI)
-
-To use the GUI, simply run the script without any arguments:
-
-```
+```bash
+git clone https://github.com/les-enovateurs/cleanup-web
+cd cleanup-web
+pip install -r requirements.txt
 python main.py
 ```
 
-The GUI allows you to:
-- Select the email export directory
-- Choose an output directory for reports
-- Select the language for deletion instructions
-- Monitor progress with a status log and progress bar
+## 3. Analyze your emails
 
-### Command Line Interface (CLI)
+1. Choose the folder that contains your export.
+2. Choose the folder for the reports. By default, the tool uses the same one.
+3. Enter your name and email address. The tool writes them in the letters, and ignores the messages you sent yourself.
+4. Click "Analyze Emails".
 
-For command-line usage:
+## 4. Use the reports
 
+| File | What it contains |
+|------|------------------|
+| `commercial_emails_report.csv` | One line per sender domain: number of emails, dates, unsubscribe link. Open it in a spreadsheet. |
+| `deletion_instructions.txt` | For each domain, the search to run in your mailbox and a letter to send. |
+| `large_attachments_report.txt` | The people who sent you more than 1 MB of attachments in one email, with a message to suggest file sharing. The tool writes it only if it finds some. |
+
+**Read the list before you send a letter.** The tool can be wrong. Each letter asks the company to delete all your data, so do not send one to your bank or to a shop where you want to keep your account.
+
+## How the tool recognizes a commercial email
+
+An email is commercial if one of these is true:
+
+- it has an official unsubscribe header (`List-Unsubscribe`), the one behind the unsubscribe button of your mailbox;
+- it contains at least two different words from a list, such as "offer" and "newsletter".
+
+The tool ignores the emails you sent, and those from personal mailboxes such as Gmail, Outlook or Orange. You will miss some advertising, but you will not send a letter to a friend by mistake.
+
+You can change both lists at the top of `main.py`: `COMMERCIAL_WORDS` and `PERSONAL_DOMAINS`.
+
+## Command line
+
+The command line writes the same reports, and does not need PyQt6:
+
+```bash
+python main.py ~/Downloads/Takeout --output-dir ~/Documents/Reports --language en --name "Alex Martin" --email alex@example.com
 ```
-python main.py export_directory [--output-dir OUTPUT_DIR] [--language {en,fr,both}]
-```
 
-Arguments:
-- `export_directory`: Path to the directory containing email export files
-- `--output-dir` (optional): Path where reports will be saved (defaults to export directory)
-- `--language` (optional): Language for deletion instructions (`en`, `fr`, or `both`, defaults to `en`)
+| Option | Use | Default |
+|--------|-----|---------|
+| `--output-dir` | Folder for the reports | The export folder |
+| `--language` | Language of the letters: `en`, `fr` or `both` | `en` |
+| `--name` | Your name, to sign the letters | "Your Name", to replace by hand |
+| `--email` | Your email address | The most frequent recipient in the export |
 
-Example:
-```
-python main.py ~/Downloads/Takeout/Mail --output-dir ~/Documents/EmailReports --language en
-```
+## If something goes wrong
 
-## Email Export Format
+| Problem | Solution |
+|---------|----------|
+| "Found 0 email files" | Check that the folder contains `.mbox`, `.eml` or `.zip` files. |
+| "Ignored … Outlook files" | Export these emails with Thunderbird, as explained in step 1. |
+| No commercial emails found | Check that you exported the right folder. |
+| A letter has no address | The sender uses a "no-reply" address. Look for a contact in the company's privacy policy. |
 
-This tool is designed to work with standard email export formats, particularly those from Gmail's Google Takeout service. The export should contain .eml or .mbox files.
-
-## Output Files
-
-The tool generates two main output files:
-
-1. `commercial_emails_report.csv`: A detailed CSV report of all identified commercial emails
-2. `deletion_instructions.txt`: Step-by-step instructions for managing the identified emails
-
-## Requirements
-
-- Python 3.6 or higher
-- Dependencies listed in `requirements.txt`
-
-## License
-
-The source code is licensed under the [European Union Public Licence 1.2 (EUPL-1.2)](LICENSE).
-
-The released executables bundle PyQt6, which is licensed under GPL 3.0: they are therefore distributed under the terms of the GPL 3.0.
+For anything else, [open an issue](https://github.com/les-enovateurs/cleanup-web/issues). Do not attach your emails or reports: they contain personal data, and everyone can read the issues.
 
 ## Contributing
 
-Contributions are welcome! Please feel free to submit a Pull Request.
+The code has two files:
+
+- `main.py` reads the emails, writes the reports and handles the command line;
+- `gui.py` contains the window.
+
+Run the tests before you open a pull request:
+
+```bash
+python -m unittest discover -s tests
+```
+
+## License
+
+The source code is under the [European Union Public Licence 1.2 (EUPL-1.2)](LICENSE).
+
+The released executables bundle PyQt6, which is licensed under GPL 3.0: they are therefore distributed under the terms of the GPL 3.0.
 
 ## Created by
 
-This tool was created by [Jérémy Pastouret](https://github.com/jenovateurs) and made with ❤️ by [Les E-novateurs](https://les-enovateurs.com).
+[Jérémy Pastouret](https://github.com/jenovateurs) created this tool, made with ❤️ by [Les E-novateurs](https://les-enovateurs.com).
 
 ![Les E-novateurs](assets/les-enovateurs-logo.webp)
 
-### Follow Us
-- [LinkedIn](https://www.linkedin.com/company/les-enovateurs)
-- [Mastodon](https://mastodon.social/@enovateurs_media)
-
+Follow us on [LinkedIn](https://www.linkedin.com/company/les-enovateurs) and [Mastodon](https://mastodon.social/@enovateurs_media).

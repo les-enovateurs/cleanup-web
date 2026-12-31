@@ -40,6 +40,17 @@ class AttachmentsTest(unittest.TestCase):
             self.assertIn('Camille', report)
             self.assertLess(report.index('2026-01-06'), report.index('2026-01-07'))
 
+    def test_attachments_sent_by_the_user_are_ignored(self):
+        with tempfile.TemporaryDirectory() as folder:
+            for i, sender in enumerate(('Moi@b.example', 'gros@a.example')):
+                with open(os.path.join(folder, f'{i}.eml'), 'wb') as f:
+                    f.write(bytes(message(sender, 2 * 1024 * 1024)))
+            parser = main.EmailExportParser(folder)
+            parser.user_email = 'moi@b.example'
+            parser.set_status_callback(lambda text: None)
+            parser.parse_export()
+            self.assertEqual(list(parser.large_attachments), ['gros@a.example'])
+
 
 if __name__ == '__main__':
     unittest.main()

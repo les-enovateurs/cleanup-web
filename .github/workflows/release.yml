@@ -2,7 +2,7 @@ name: Package Application with PyInstaller
 
 on:
   release:
-    types: [created]
+    types: [published]
 
 permissions:
   contents: write
@@ -29,7 +29,7 @@ jobs:
 
       - name: Build with PyInstaller
         run: |
-          pyinstaller --onefile --name cleanup-web_windows --windowed --add-data "requirements.txt;." --add-data "assets/les-enovateurs-logo.webp;assets" main.py
+          pyinstaller --onefile --name cleanup-web_windows --windowed --add-data "assets/les-enovateurs-logo.webp;assets" main.py
 
       - name: Attach to the release
         shell: bash
@@ -61,7 +61,7 @@ jobs:
 
       - name: Build with PyInstaller
         run: |
-          pyinstaller --onefile --name cleanup-web_linux --windowed --add-data "requirements.txt:." --add-data "assets/les-enovateurs-logo.webp:assets" main.py
+          pyinstaller --onefile --name cleanup-web_linux --windowed --add-data "assets/les-enovateurs-logo.webp:assets" main.py
 
       - name: Attach to the release
         shell: bash
@@ -88,7 +88,7 @@ jobs:
 
       - name: Build with PyInstaller
         run: |
-          pyinstaller --onefile --name cleanup-web_macos --windowed --add-data "requirements.txt:." --add-data "assets/les-enovateurs-logo.webp:assets" main.py
+          pyinstaller --onefile --name cleanup-web_macos --windowed --add-data "assets/les-enovateurs-logo.webp:assets" main.py
 
       - name: Attach to the release
         shell: bash

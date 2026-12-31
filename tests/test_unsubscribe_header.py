@@ -1,4 +1,5 @@
 import email
+import itertools
 import time
 import unittest
 
@@ -20,6 +21,21 @@ class UnsubscribeHeaderTest(unittest.TestCase):
         self.assertEqual(self.link('<mailto:stop@a.example>, <https://a.example/1>'), 'https://a.example/1')
         self.assertEqual(self.link('<mailto:stop@a.example>', 'unsubscribe https://a.example/2'),
                          'https://a.example/2')
+
+    def test_web_link_is_kept_over_a_newer_mailto(self):
+        def message(link, date):
+            return email.message_from_string(
+                f'From: news@a.example\nDate: {date}\nList-Unsubscribe: <{link}>\n\nbonjour\n')
+
+        old_web = message('https://a.example/1', 'Tue, 06 Jan 2026 10:00:00 +0100')
+        new_web = message('https://a.example/2', 'Wed, 07 Jan 2026 10:00:00 +0100')
+        undated = message('https://a.example/3', 'date illisible')
+        newest_mailto = message('mailto:stop@a.example', 'Thu, 08 Jan 2026 10:00:00 +0100')
+        for order in itertools.permutations((old_web, new_web, undated, newest_mailto)):
+            parser = main.EmailExportParser()
+            for msg in order:
+                parser._analyze_email(msg)
+            self.assertEqual(parser.unsubscribe_urls['a.example']['url'], 'https://a.example/2')
 
     def test_hostile_header_stays_fast(self):
         start = time.perf_counter()
